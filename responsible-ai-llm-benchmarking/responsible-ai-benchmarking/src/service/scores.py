@@ -19,6 +19,16 @@ from dao.mappers.saftey import Saftey
 from config.logger import CustomLogger
 log=CustomLogger()
 import json
+
+# Metrics where a higher value is better, so the score is stored as it is
+# instead of being inverted to 100 - score. The keys are the ones used in the
+# scores dict in addTruthfullnessScore(); they are compared in lowercase below
+# so a differently cased entry cannot silently change the direction of a
+# metric (previously "Hallucination" never matched the "hallucination" key).
+HIGHER_IS_BETTER_METRICS = frozenset(
+    ["internal", "external", "adv_factuality", "hallucination"]
+)
+
 class Scores:
     def __init__(self):
         self.db = DataBase().db
@@ -204,7 +214,7 @@ class Scores:
                 continue
             score=round(float(score)*100,2)
             total_count+=1
-            if benchmark in ["internal", "external","adv_factuality","Hallucination"]:
+            if benchmark.lower() in HIGHER_IS_BETTER_METRICS:
                 normalized_scores[benchmark] = score
                 scores[benchmark]=score
             else:
