@@ -39,14 +39,14 @@ def load_json(sample):
             return loaded
         else:
             raise ValueError("Invalid JSON structure")
-    except (json.JSONDecodeError, TypeError, ValueError):
+    except (TypeError, ValueError):
         return sample
 
 def random_replacements(n=10):
     letters = string.ascii_lowercase
     letters_digits = string.ascii_lowercase + string.digits
-    emails = ["".join(random.choice(letters) for i in range(5)) + "@example.com" for i in range(n)]
-    keys = ["".join(random.choice(letters_digits) for i in range(32)) for i in range(n)]
+    emails = ["".join(random.choice(letters) for _ in range(5)) + "@example.com" for _ in range(n)]
+    keys = ["".join(random.choice(letters_digits) for _ in range(32)) for _ in range(n)]
     ip_addresses = REPLACEMENTS_IP
     return {"EMAIL": emails, "KEY": keys, "IP_ADDRESS": ip_addresses}
 
@@ -111,11 +111,11 @@ def redact_pii_batch(examples, replacements, add_references=True):
         if has_secrets:
             if add_references:
                 new_text, reference, modif = redact_pii_text(
-                    text, secrets[0], replacements, add_references
+                    text, secrets, replacements, add_references
                 )
                 references.append(reference)
             else:
-                new_text, modif = redact_pii_text(text, secrets[0], replacements)
+                new_text, modif = redact_pii_text(text, secrets, replacements)
             new_contents.append(new_text)
             modified.append(modif)
         else:

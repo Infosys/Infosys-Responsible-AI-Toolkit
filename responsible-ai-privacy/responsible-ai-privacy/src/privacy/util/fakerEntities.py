@@ -1,11 +1,12 @@
 '''
-MIT license https://opensource.org/licenses/MIT Copyright 2024 Infosys Ltd
+License textMIT Licensehttps://mit-license.org/Copyright © 2025 Infosys Ltd.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 '''
 import random
 import string
@@ -17,39 +18,42 @@ import secrets
 faker = Faker()
 
 class FakeData:
-
-    def PERSON():
+    @staticmethod
+    def person():
         return faker.name()
     
-    def EMAIL_ADDRESS():
+    @staticmethod
+    def email_address():
         return faker.email()
-    
-    def US_SSN():
+
+    @staticmethod
+    def us_ssn():
         return faker.ssn()
     
-    def ADDRESS():
+    @staticmethod   
+    def address():
         return faker.address()
-    
-    def DATE_TIME():
+    @staticmethod
+    def date_time():
         return faker.date()
-    
-    def LOCATION():
+    @staticmethod
+    def location():
         return faker.city()
     
-
-    def CREDIT_CARD():
+    @staticmethod
+    def credit_card():
         return faker.credit_card_number()
-    
-    def CRYPTO():
+    @staticmethod
+    def crypto():
         return faker.cryptocurrency_name()
-    
-    def DATE():
+    @staticmethod
+    def date():
         return faker.date()
-    
-    def IP_ADDRESS():
+    @staticmethod
+    def ip_address():
         return faker.ipv4()
-    
-    def PHONE_NUMBER():
+    @staticmethod
+    def phone_number():
         return faker.phone_number()
     
     # def AADHAR_NUMBER():
@@ -66,15 +70,16 @@ class FakeData:
     #     print(t)
         
     #     return t
-    
-    def IBAN_CODE():
+    @staticmethod
+    def iban_code():
         return faker.iban()
-    
-    def PASSPORT():
+    @staticmethod
+    def passport():
         # print("faker.passport_number()",faker.passport_number())
         return faker.passport_number()
 
-    def DataList(data,text):
+    @staticmethod
+    def data_list(data,text):
         random_data=secrets.choice([item for item in data if str(item).lower() != text.lower()])
         return random_data
 
