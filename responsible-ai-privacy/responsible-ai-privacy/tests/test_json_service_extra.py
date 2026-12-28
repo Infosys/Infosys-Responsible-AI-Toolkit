@@ -90,6 +90,9 @@ class TestProcessListAccNameApiResponse:
         """process_list appends non-dict items unchanged (line 225)."""
         from privacy.service.json_service import JSONService
         ba, bana = _mock_engines()
+        # Nothing to mask here, so the engines give every value back
+        ba.analyze_dict.side_effect = lambda fields, **kwargs: fields
+        bana.anonymize_dict.side_effect = lambda results: results
         data = ["plain string", 42, None]
 
         result = JSONService.process_list(

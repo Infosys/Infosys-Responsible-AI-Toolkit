@@ -80,11 +80,18 @@ class JSONService:
 
     @staticmethod
     def process_dict(data, batch_analyzer, batch_anonymizer, language, keys_to_skip,acc_name,exclusion,pii_entities_to_be_redacted,score_threshold,sp_recog):
+        # Records inside a list are handled below. Mask every other string first.
+        other_values = {key: [None if isinstance(item, dict) else item for item in value] if isinstance(value, list) else value
+                        for key, value in data.items()}
+        other_values = JSONService.anonymize_strings(other_values, batch_analyzer, batch_anonymizer, language, keys_to_skip, acc_name, exclusion, pii_entities_to_be_redacted, score_threshold, sp_recog)
+        if not isinstance(other_values, dict):
+            return other_values
+
         anonymized_data = {}
         for key, value in data.items():
             if isinstance(value, list):
                 anonymized_list = []
-                for item in value:
+                for index, item in enumerate(value):
                     if isinstance(item, dict):
                         # Flatten the nested structure
                         flattened_item = JSONService.flatten_json(item)
@@ -148,16 +155,21 @@ class JSONService:
 
                         anonymized_list.append(anonymizer_results)
                     else:
-                        anonymized_list.append(item)
+                        anonymized_list.append(other_values[key][index])
                 anonymized_data[key] = anonymized_list
             else:
-                anonymized_data[key] = value
+                anonymized_data[key] = other_values[key]
         return anonymized_data
 
     @staticmethod
     def process_list(data, batch_analyzer, batch_anonymizer, language, keys_to_skip, acc_name, exclusion, pii_entities_to_be_redacted,score_threshold, sp_recog):
+        # Records are handled below. Mask every other string first.
+        other_values = JSONService.anonymize_strings([None if isinstance(item, dict) else item for item in data], batch_analyzer, batch_anonymizer, language, keys_to_skip, acc_name, exclusion, pii_entities_to_be_redacted, score_threshold, sp_recog)
+        if not isinstance(other_values, list):
+            return other_values
+
         anonymized_list = []
-        for item in data:
+        for index, item in enumerate(data):
             if isinstance(item, dict):
                 # Flatten the nested structure
                 flattened_item = JSONService.flatten_json(item)
@@ -222,8 +234,45 @@ class JSONService:
                 anonymized_list.append(anonymizer_results)
                  
             else:
-                anonymized_list.append(item)
+                anonymized_list.append(other_values[index])
         return anonymized_list
+
+    @staticmethod
+    def anonymize_strings(value, *args):
+        """Mask every string inside a JSON value and keep its structure.
+
+        args are the arguments of process_list after data. Returns None or 404 if the portfolio lookup fails.
+        """
+        fields = {}
+
+        def collect(name, text):
+            while name in fields:
+                name += '_'
+            fields[name] = text
+            return text
+
+        JSONService.replace_strings(value, '', collect)
+        if not fields:
+            return value
+
+        # One flat record, so all the strings are analyzed in a single pass
+        result = JSONService.process_list([fields], *args)
+        if not isinstance(result, list):
+            return result
+        masked = iter(result[0].values())
+        return JSONService.replace_strings(value, '', lambda name, text: next(masked))
+
+    @staticmethod
+    def replace_strings(value, name, replace):
+        """Return a copy of a JSON value with replace(name, text) called for every string in it."""
+        if isinstance(value, str):
+            return replace(name, value)
+        prefix = name + '_' if name else ''
+        if isinstance(value, dict):
+            return {key: JSONService.replace_strings(item, prefix + key, replace) for key, item in value.items()}
+        if isinstance(value, list):
+            return [JSONService.replace_strings(item, prefix + str(i), replace) for i, item in enumerate(value)]
+        return value
 
     @staticmethod
     def flatten_json(y):
