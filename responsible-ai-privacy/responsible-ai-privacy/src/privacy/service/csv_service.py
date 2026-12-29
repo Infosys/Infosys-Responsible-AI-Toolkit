@@ -10,6 +10,7 @@ from privacy.config.logger import request_id_var
 
 from privacy.service.__init__ import AttributeDict,registry,admin_par,update_session_dict,roberta_recog,ranha_recog
 from privacy.util.special_recognizers.DataListRecognizer import DataListRecognizer
+from privacy.util.special_recognizers.HinglishRecognizer import add_hinglish_support
 from privacy.util.special_recognizers.fakeData import FakeDataGenerate
 from privacy.util.special_recognizers.fakeDataCSV import FakeDataCSVGenerate
 
@@ -52,6 +53,7 @@ class CSVService:
             # Initialize the analyzer and anonymizer engines
             
             analyzer = AnalyzerEngine()
+            add_hinglish_support(analyzer.registry)
             batch_analyzer = BatchAnalyzerEngine(analyzer_engine=analyzer)
             batch_anonymizer = BatchAnonymizerEngine()
             
