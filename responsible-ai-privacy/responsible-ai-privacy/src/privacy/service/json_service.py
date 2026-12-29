@@ -8,6 +8,7 @@ from privacy.service.imagePrivacy import AttributeDict, ImagePrivacy
 from privacy.service.api_req import ApiCall
 from privacy.service.__init__ import AttributeDict,registry,admin_par,update_session_dict,error_dict,roberta_recog,ranha_recog
 from privacy.util.special_recognizers.DataListRecognizer import DataListRecognizer
+from privacy.util.special_recognizers.HinglishRecognizer import add_hinglish_support
 from privacy.config.logger import request_id_var
 
 log = logging.getLogger(__name__)
@@ -53,6 +54,7 @@ class JSONService:
 
             # Initialize the analyzer and anonymizer engines
             analyzer = AnalyzerEngine()
+            add_hinglish_support(analyzer.registry)
             batch_analyzer = BatchAnalyzerEngine(analyzer_engine=analyzer)
             batch_anonymizer = BatchAnonymizerEngine()
 
