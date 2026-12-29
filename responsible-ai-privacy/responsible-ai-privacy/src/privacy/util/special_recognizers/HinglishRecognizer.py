@@ -29,6 +29,7 @@ from privacy.util.special_recognizers.hinglish_words import (
     MARKER_WORDS,
     NAME_LIKE_WORDS,
     ORDINARY_WORDS,
+    WEAK_MARKER_WORDS,
 )
 
 WORD = re.compile(r"[^\s.,!?;:()\[\]{}<>\"'/|]+")
@@ -73,7 +74,7 @@ def hinglish_sentences(text):
     for sentence in SENTENCE.finditer(text):
         words = [word for word in WORD.findall(sentence.group().lower()) if not word.isdigit()]
         markers = [word for word in words if word in MARKER_WORDS]
-        if not markers:
+        if not set(markers) - WEAK_MARKER_WORDS:
             continue
         clearly_hinglish = len(set(markers)) >= 2 and len(markers) / len(words) >= MIN_MARKER_SHARE
         if clearly_hinglish or len(words) <= SHORT_SENTENCE:

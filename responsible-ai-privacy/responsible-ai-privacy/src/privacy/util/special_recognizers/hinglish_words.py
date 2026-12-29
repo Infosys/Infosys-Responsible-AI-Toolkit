@@ -18,6 +18,12 @@ hogi honge hota hoti hote bahut bohot zyada thoda thodi achha acha accha theek t
 par tak sirf bas pehle baad paas saath batao bataiye bolo dena dedo dijiye bhejo meri ap
 """.split())
 
+# Marker words that are also ordinary English words or names. They never make a sentence Hinglish on their own,
+# so "He called Leo" stays English.
+WEAK_MARKER_WORDS = set("""
+he par pe ya ye ne se ap tum mai hun tha
+""".split())
+
 # Verbs: every stem is combined with every ending, e.g. kar + na, ta, te, iye, enge. "-" is the bare stem.
 VERB_STEMS = """
 kar bata bol bhej dekh dikha de le la lag laga mil mila ja aa khol bana chal chala ruk rok pahunch pahuch
@@ -117,11 +123,14 @@ NAME_LIKE_WORDS = set("""
 ana badal bina dala dale din diya gaya geet hawa jane jodi kar kara karen kari kata katni khoji lakhi lane lee
 li likhi magar manga mango mata mila mili nazar puri rakhi samay sambhal sham sudhar sukh suna wali zara lake
 den dali de kai tak
+jan jana jaan jo ola milo teri lao kati leta tarah dino nana ho le dee tod mat kia tera maan maalik lamba giri sona
+sakhi umeed la us
 """.split())
 
 # Everyday words that are above all names. They never count as ordinary, so that "karan ko batao" stays masked.
 NAMES = set("""
-das dada deo dev gina jai jake jani janya karan kate lana lata lena raj sara sarkar soni
+das dada deo deon dev dhoni gina jai jake jani janna janya jaya karan kate lana lani lata lea lena leo leon miley mita
+raj sara sarkar soni
 """.split())
 
 ORDINARY_WORDS = MARKER_WORDS | COMMON_WORDS | {

@@ -51,6 +51,10 @@ class TestHinglishSentences:
         "Message Jo",
         "Use the main road to the park.",
         "मेरा नाम विकास है।",
+        "He called Leo yesterday.",
+        "Is he in LA with Jo?",
+        "See ya, Milo",
+        "Thanks hun, call Miley",
     ])
     def test_other_text_is_not(self, text):
         assert hinglish_sentences(text) == []
@@ -83,6 +87,17 @@ class TestDropOrdinaryWords:
     def test_name_that_is_also_a_word(self):
         assert left("Diya ko paise do", "Diya ko") == ["Diya"]
         assert left("usne paisa diya hai", "paisa diya") == []
+
+    @pytest.mark.parametrize("name", [
+        "Leo", "Leon", "Jo", "Jan", "Milo", "Teri", "Jaya", "Maan", "Lamba", "Giri", "Dhoni", "Umeed", "LA", "US",
+    ])
+    def test_capitalised_name_that_looks_like_a_word_stays_masked(self, name):
+        assert left(f"Kal {name} ko phone kar dena", f"Kal {name} ko") == [name]
+
+    def test_english_sentence_with_he_is_not_touched(self):
+        text = "He called Leo yesterday."
+        results = [result(text, "Leo")]
+        assert drop_ordinary_words(text, results) is results
 
     def test_date_words_stay_in_a_date(self):
         text = "Mujhe kal subah tak batao"
