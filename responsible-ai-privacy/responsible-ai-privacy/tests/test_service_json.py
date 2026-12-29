@@ -365,6 +365,9 @@ class TestJSONServiceProcessDict:
         data = {"key1": "value1", "key2": "value2"}
         mock_batch_analyzer = MagicMock()
         mock_batch_anonymizer = MagicMock()
+        # Nothing to mask here, so the engines give every value back
+        mock_batch_analyzer.analyze_dict.side_effect = lambda fields, **kwargs: fields
+        mock_batch_anonymizer.anonymize_dict.side_effect = lambda results: results
         
         result = JSONService.process_dict(
             data, mock_batch_analyzer, mock_batch_anonymizer, 
@@ -456,6 +459,9 @@ class TestJSONServiceProcessList:
         
         mock_batch_analyzer = MagicMock()
         mock_batch_anonymizer = MagicMock()
+        # Nothing to mask here, so the engines give every value back
+        mock_batch_analyzer.analyze_dict.side_effect = lambda fields, **kwargs: fields
+        mock_batch_anonymizer.anonymize_dict.side_effect = lambda results: results
         
         result = JSONService.process_list(
             data, mock_batch_analyzer, mock_batch_anonymizer,
@@ -890,6 +896,9 @@ class TestJSONServiceAdvancedScenarios:
         
         mock_batch_analyzer = MagicMock()
         mock_batch_anonymizer = MagicMock()
+        # Nothing to mask here, so the engines give every value back
+        mock_batch_analyzer.analyze_dict.side_effect = lambda fields, **kwargs: fields
+        mock_batch_anonymizer.anonymize_dict.side_effect = lambda results: results
         
         result = JSONService.process_dict(
             data, mock_batch_analyzer, mock_batch_anonymizer,
