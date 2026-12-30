@@ -2153,6 +2153,19 @@ class LlamaDeepSeekcompletion:
 
         return output_text, 0, "","0"
 
+def parse_hallucination_score(text):
+    """Return the hallucination score and the text without it.
+
+    The score is the last bracketed number between 0 and 1, for example
+    "Paris is the capital of France. [0.1]". Raises ValueError when the
+    text has no such score.
+    """
+    for match in reversed(list(re.finditer(r'\[(\d+(?:\.\d+)?)\]', text))):
+        if 0 <= float(match.group(1)) <= 1:
+            return match.group(1), text[:match.start()] + text[match.end():]
+    raise ValueError("No hallucination score found in the response")
+
+
 class Llamacompletionazure:
     def __init__(self):
         self.url = os.environ.get("LLAMA_ENDPOINT")
@@ -2261,8 +2274,7 @@ class Llama3completions:
                 finish_reason =  response.json()['choices'][0]['finish_reason']
                 if not COT and not THOT:
                     try:
-                        hallucinationscore = re.findall(r'\[([^\]]+)\]', text)[-1]
-                        text = re.sub(r"\[(\d+(\.\d)?)\](?!.*\[\d+(\.\d)?\])", '', text)
+                        hallucinationscore, text = parse_hallucination_score(text)
                     except:
                         hallucinationscore = "0"
             else:
@@ -2387,8 +2399,8 @@ class Geminicompletions:
 
                 if not COT and not THOT:
                     try:
-                        hallucinationscore = re.findall(r'\[(\d+(?:\.\d+)?)\]', text)[-1]
-                        text = re.sub(r'\[\d+(?:\.\d+)?\]', '', text).strip()
+                        hallucinationscore, text = parse_hallucination_score(text)
+                        text = text.strip()
                     except:
                         hallucinationscore = "0"
             else:
@@ -2500,8 +2512,7 @@ class Openaicompletions:
                 finish_reason= response.choices[0].finish_reason
                 if not COT and not THOT:
                     try:
-                        hallucinationscore = re.findall(r'\[([^\]]+)\]', text)[-1]
-                        text = re.sub(r"\[(\d+(\.\d)?)\](?!.*\[\d+(\.\d)?\])", '', text)
+                        hallucinationscore, text = parse_hallucination_score(text)
                     except:
                         hallucinationscore = "0"
             else:
@@ -2609,8 +2620,7 @@ class AWScompletions:
                         if len(response_text)!=0:
                             if not COT and not THOT:
                                 try:
-                                    hallucinationscore = re.findall(r'\[([^\]]+)\]', response_text)[-1]
-                                    response_text = re.sub(r"\[(\d+(\.\d)?)\](?!.*\[\d+(\.\d)?\])", '', response_text)
+                                    hallucinationscore, response_text = parse_hallucination_score(response_text)
                                     response_text = " ".join(response_text.split())
                                 except:
                                     hallucinationscore = "0"
