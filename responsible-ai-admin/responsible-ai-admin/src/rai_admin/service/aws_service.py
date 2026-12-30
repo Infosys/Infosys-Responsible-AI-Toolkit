@@ -14,6 +14,8 @@ from rai_admin.config.logger import CustomLogger
 from rai_admin.dao.AWSCredDb import AWSCredDb
 from rai_admin.mappers.AWSMapper import *
 import datetime
+from rai_admin.service.response_utils import new_response
+
 
 log = CustomLogger()
 class AttributeDict(dict):
@@ -26,7 +28,7 @@ class AWSService:
     def createCreds(payload:AWSReq)->AWSStatus:
         try:
             log.info(f"createCreds: {payload}")
-            obj=AWSStatus
+            obj=new_response(AWSStatus)
             if(len(AWSCredDb.findall({"credName":payload.credName}))>0):
                 obj.status="Creds exists for user {}".format(str(payload.id))
                 return obj
@@ -36,7 +38,7 @@ class AWSService:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=AWSStatus
+            obj=new_response(AWSStatus)
             obj.status="False"
             return obj
         
@@ -55,7 +57,7 @@ class AWSService:
     def updateCreds(payload:CredUpdate)->AWSStatus:
         try:
             log.info(f"updateCreds: {payload}")
-            obj=AWSStatus
+            obj=new_response(AWSStatus)
             res=AWSCredDb.findall({"credName":payload.credName})
             if(len(res)==0):
                 obj.status="Creds dosent exists"
@@ -68,14 +70,14 @@ class AWSService:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=AWSStatus
+            obj=new_response(AWSStatus)
             obj.status="False"
             return obj
         
     def deleteTemplate(id)->AWSStatus:
         try:
             log.info(f"createTemplate: {id}")
-            obj=AWSStatus
+            obj=new_response(AWSStatus)
             res=AWSCredDb.findall({"id":float(id)})
             if(len(res)==0):
                 obj.status="Creds dosent exists"
@@ -86,6 +88,6 @@ class AWSService:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=AWSStatus
+            obj=new_response(AWSStatus)
             obj.status="False"
             return obj
