@@ -18,6 +18,7 @@ from privacy.mappers.mappers import (
     PIIAnonymizeRequest,
     PIIAnonymizeResponse,
     PIIEncryptResponse,
+    PIIItems,
     PIIDecryptRequest,
     PIIDecryptResponse,
     PIIPrivacyShieldRequest,
@@ -720,9 +721,9 @@ class TextPrivacy:
             log.debug(f"anonymize_text: {anonymize_text}")
             log.debug("anonymize_text_item: %s", anonymize_text.items)
             
-            obj_PIIEncryptResponse = PIIEncryptResponse
-            obj_PIIEncryptResponse.text = anonymize_text.text
-            obj_PIIEncryptResponse.items= anonymize_text.items
+            items = [PIIItems.model_construct(start=i.start, end=i.end, entity_type=i.entity_type, text=i.text, operator=i.operator)
+                     for i in anonymize_text.items]
+            obj_PIIEncryptResponse = PIIEncryptResponse.model_construct(text=anonymize_text.text, items=items)
             log.debug("Returning from encrypt function")
             
             return obj_PIIEncryptResponse
@@ -757,8 +758,7 @@ class TextPrivacy:
                                             entities=anonymized_entities,
                                     operators={"DEFAULT": OperatorConfig("decrypt", {"key": data})},)
             
-            obj_PIIDecryptResponse = PIIDecryptResponse
-            obj_PIIDecryptResponse.decryptedText = deanonymized_result.text
+            obj_PIIDecryptResponse = PIIDecryptResponse.model_construct(decryptedText=deanonymized_result.text)
             log.debug("Returning from anonymize function")
 
             return obj_PIIDecryptResponse
