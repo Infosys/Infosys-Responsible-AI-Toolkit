@@ -22,7 +22,8 @@ import re
 import secrets
 import random
 class FakeDataGenerate:
-    def fake_data_generation(self,results,input_text):
+    @staticmethod
+    def fake_data_generation(results,input_text):
         fake_data_dict = {}
         for i in results:
             if hasattr(FakeData, i.entity_type):
