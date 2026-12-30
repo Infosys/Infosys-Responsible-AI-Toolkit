@@ -50,7 +50,7 @@ class DiffPrivacy:
         epsilon = 1.0  
         sensitivity = 1  
         scale = sensitivity / epsilon
-        rng = np.random.default_rng(seed=42)
+        rng = np.random.default_rng()
         laplace_noise = rng.laplace(loc=0, scale=scale, size=len(df))
         if(df[col].dtypes=='int64'):
             df[col] += laplace_noise
