@@ -110,9 +110,8 @@ class ProfanityService:
         List_profanity_score.append(obj_profanityScore_sexual_explicit)
         log.debug(f"List_profanity_score: {List_profanity_score}")
 
-        objProfanityAnalyzeResponse = ProfanityAnalyzeResponse
-        objProfanityAnalyzeResponse.profanity = List_profanity
-        objProfanityAnalyzeResponse.profanityScoreList = List_profanity_score
+        objProfanityAnalyzeResponse = ProfanityAnalyzeResponse(profanity=List_profanity,
+                                                               profanityScoreList=List_profanity_score)
 
         return objProfanityAnalyzeResponse
 
@@ -130,8 +129,7 @@ class ProfanityService:
 
         log.info(f"censor_text: {censor_text}")
 
-        obj_ProfanitycensorResponse = ProfanitycensorResponse
-        obj_ProfanitycensorResponse.outputText = censor_text
+        obj_ProfanitycensorResponse = ProfanitycensorResponse(outputText=censor_text)
 
         return obj_ProfanitycensorResponse
     
