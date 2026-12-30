@@ -35,6 +35,7 @@ from rai_admin.dao.ptrnRecog import PtrnRecog
 from rai_admin.dao.DataRecogdb import RecogDb
 from rai_admin.dao.EntityDb import EntityDb
 from rai_admin.mappers.RecognizerMapper import DataEntitiesResponse, RecogStatus,RecogResponse
+from rai_admin.service.response_utils import new_response
 from rai_admin.mappers.AccMasterMapper import *
 from rai_admin.mappers.PtrnRecogMapper import *
 from rai_admin.mappers.PrivacyMapper import *
@@ -108,7 +109,7 @@ class DataRecogGrp:
             log.info(str(payload))
             recogs=RecogDb.findall({"RecogName":payload.name})
             if(len(recogs)>0):
-                obj=RecogStatus
+                obj=new_response(RecogStatus)
                 obj.status="False"
                 return obj
             # score=0.01
@@ -140,12 +141,12 @@ class DataRecogGrp:
             for data in dataList:
                 status=EntityDb.create({"Name":data,"dgid":did})
                 time.sleep(1/1000)
-            obj=RecogStatus
+            obj=new_response(RecogStatus)
             obj.status=str(status)
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=RecogStatus
+            obj=new_response(RecogStatus)
   
             obj.status="False"
             return obj
@@ -169,7 +170,7 @@ class DataRecogGrp:
 
         # print("response======",response)
         
-        obj=RecogResponse
+        obj=new_response(RecogResponse)
         obj.RecogList=response
         # print(obj)
         return obj
@@ -177,7 +178,7 @@ class DataRecogGrp:
     def getEntityDetails(payload)->DataEntitiesResponse:
         log.info(str(payload))
         x=EntityDb.findall({"RecogId":payload.RecogId})
-        obj=DataEntitiesResponse
+        obj=new_response(DataEntitiesResponse)
         obj.DataEntities=x
         # print(x)
         return obj
@@ -188,12 +189,12 @@ class DataRecogGrp:
             value={"RecogName":payload.RecogName,"supported_entity":payload.supported_entity}
 
             status=RecogDb.update(payload.RecogId,value)
-            obj=RecogStatus
+            obj=new_response(RecogStatus)
             obj.status=str(status)
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=RecogStatus
+            obj=new_response(RecogStatus)
             obj.status="False"
             return obj
             
@@ -206,12 +207,12 @@ class DataRecogGrp:
             value={"EntityName":payload.EntityName}
             print(value)
             status=EntityDb.update(payload.EntityId,value)
-            obj=RecogStatus
+            obj=new_response(RecogStatus)
             obj.status=str(status)
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=RecogStatus
+            obj=new_response(RecogStatus)
             obj.status="False"
             return obj
                  
@@ -223,7 +224,7 @@ class DataRecogGrp:
             entity=EntityDb.findall({"RecogId":payload.RecogId,"EntityName":data})
             if(len(entity)==0):
                   status=EntityDb.create({"Name":data,"dgid":payload.RecogId}) 
-        obj=RecogStatus
+        obj=new_response(RecogStatus)
         obj.status=str(status)
         return obj
 
@@ -236,13 +237,13 @@ class DataRecogGrp:
         RecogDb.delete(payload.RecogId)
         AccDataGrpDb.deleteMany({"dataRecogGrpId":payload.RecogId})
         status=EntityDb.deleteMany({"dataRecogGrpId":payload.RecogId})
-        obj=AccMasterStatus
+        obj=new_response(AccMasterStatus)
         obj.status=str(status)
         return obj  
     def DataEntityDelete(payload)->RecogResponse:
         log.info(str(payload))
         status=EntityDb.delete(payload.EntityId)
-        obj=DataEntitiesResponse
+        obj=new_response(DataEntitiesResponse)
         obj.status=str(status)
         return obj  
     
@@ -263,7 +264,7 @@ class AccMaster:
             log.info(str(payload))
             acc=AccMasterDb.findall({"account":payload.account,"portfolio":payload.portfolio})
             if(len(acc)==0):
-                obj=AccMasterStatus
+                obj=new_response(AccMasterStatus)
                 obj.status="False"
                 return obj
 
@@ -277,7 +278,7 @@ class AccMaster:
             status="False"
             privacyConfig = AccDataGrpDb.findall({"accMasterId":accId})
             if(len(privacyConfig)>0):
-                 obj=AccMasterStatus
+                 obj=new_response(AccMasterStatus)
                  obj.status="False"
                  return obj
             else:
@@ -295,12 +296,12 @@ class AccMaster:
             # print("PAYLOAD SAFETY",safetyValue)
             # status=AccSafetyDb.create(safetyValue)
 
-            obj=AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status=str(status)
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status="False"
             return obj
     
@@ -311,7 +312,7 @@ class AccMaster:
             log.info(str(payload))
             acc=AccMasterDb.findall({"account":payload.account,"portfolio":payload.portfolio})
             if(len(acc)>0):
-                obj=AccMasterStatus
+                obj=new_response(AccMasterStatus)
                 obj.status="False"
                 return obj
 
@@ -338,12 +339,12 @@ class AccMaster:
             # print("PAYLOAD SAFETY",safetyValue)
             # status=AccSafetyDb.create(safetyValue)
 
-            obj=AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status=status
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status="False"
             return obj
     
@@ -352,7 +353,7 @@ class AccMaster:
     def getAccEntry()->AccMasterResponse:
         response=AccMasterDb.findall({})
         
-        obj=AccMasterResponse
+        obj=new_response(AccMasterResponse)
         obj.accList=response
     
         return obj
@@ -381,7 +382,7 @@ class AccMaster:
             if(len(value)>0):
                 value[0]["isHashify"]=i.isHashify
                 response.append(value[0])
-        obj=AccDataResponse
+        obj=new_response(AccDataResponse)
         obj.dataList=response
         obj.accMasterId=payload.accMasterId
         # print(obj)
@@ -413,7 +414,7 @@ class AccMaster:
         status = AccSafetyDb.deleteMany({"accMasterId":payload.accMasterId})
         status = FmConfigGrpDb.deleteMany({"accMasterId":payload.accMasterId})
         status = AccTemplateMap.deleteMany({"accMasterId":payload.accMasterId})
-        obj=AccMasterStatus
+        obj=new_response(AccMasterStatus)
         obj.status=str(status)
         return obj 
      
@@ -421,7 +422,7 @@ class AccMaster:
         log.info(str(payload))
         print (str(payload))
         x=AccDataGrpDb.delete(payload.RecogId, payload.accMasterId) #Acc Data Delete Bugfix
-        obj=AccMasterStatus
+        obj=new_response(AccMasterStatus)
         obj.status=str(x)
         return obj  
     def DataEntityAdd(payload)->AccMasterStatus:
@@ -432,7 +433,7 @@ class AccMaster:
             if(status=="False"):
                 ustatus="False"
    
-        obj=AccMasterStatus
+        obj=new_response(AccMasterStatus)
         obj.status=ustatus
         return obj
     
@@ -440,7 +441,7 @@ class AccMaster:
         log.info(str(payload))
         # ustatus="True"
         status=AccSafetyDb.update({"accMasterId":payload.accMasterId},{payload.parameters:payload.value})
-        obj=AccMasterStatus
+        obj=new_response(AccMasterStatus)
         obj.status=str(status)
         return obj
     
@@ -450,7 +451,7 @@ class AccMaster:
         x= AccDataGrpDb.update(query,{"isHashify":payload.isHashify})
 
         # print("x========",x)
-        obj=AccMasterStatus
+        obj=new_response(AccMasterStatus)
         obj.status=str(x)
         return obj
     
@@ -464,12 +465,12 @@ class AccMaster:
             value={"ThresholdScore":payload.thresholdScore}
             print(value)
             status=AccMasterDb.update(payload.accMasterId,value)
-            obj=AccThresholdScoreResponse
+            obj=new_response(AccThresholdScoreResponse)
             obj.status=str(status)
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=AccThresholdScoreResponse
+            obj=new_response(AccThresholdScoreResponse)
             obj.status="False"
             return obj
 
@@ -508,12 +509,12 @@ class DataLOader:
             "CreatedDateTime": datetime.now(),
             "LastUpdatedDateTime": datetime.now()
         }}, True )
-            obj=AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status="true"        
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status="false"
             return obj
         
@@ -526,7 +527,7 @@ class DataLOader:
             # print("acccc===",acc)
             value={"Name":payload.ApiName,"Ip":payload.ApiIp,"port":payload.ApiPort}
             if(len(acc)>0):
-                obj=AccMasterStatus
+                obj=new_response(AccMasterStatus)
                 x=ConfigApiDb.update(acc[0]._id,value)
                 print(f"Updated document with id: {acc[0]._id}")  # Print the id of the updated document
                 # print("x=====",x)
@@ -546,12 +547,12 @@ class DataLOader:
             #     grpValue={"Aid":accId,"Did":float(data)}
             #     status=AccDataGrpDb.create(grpValue)
 
-            obj=AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status=status
             return obj
          except Exception as e:
             log.info(str(e))
-            obj=AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status="False"
             return obj
 
@@ -595,16 +596,16 @@ class DataLOader:
                 # Update the document
                 ConfigApiDb.update(acc[0]._id, payload_dict)
                 #print(f"Updated document with id: {acc[0]._id}")  # Print the id of the updated document
-                obj = AccMasterStatus
+                obj=new_response(AccMasterStatus)
                 obj.status = "success"
             else:
                 #print("Document not found")
-                obj = AccMasterStatus
+                obj=new_response(AccMasterStatus)
                 obj.status = "Not Found"
             return obj
         except Exception as e:
             log.info(str(e))
-            obj = AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status = "False"
             return obj
 
@@ -623,15 +624,15 @@ class DataLOader:
                 # Delete the document
                 ConfigApiDb.delete(acc[0]._id)
                 #print(f"Deleted document with id: {acc[0]._id}")  # Print the id of the deleted document
-                obj = AccMasterStatus
+                obj=new_response(AccMasterStatus)
                 obj.status = "success"
             else:
-                obj = AccMasterStatus
+                obj=new_response(AccMasterStatus)
                 obj.status = "Not Found"
             return obj
         except Exception as e:
             log.info(str(e))
-            obj = AccMasterStatus
+            obj=new_response(AccMasterStatus)
             obj.status = "False"
             return obj
     
@@ -651,7 +652,7 @@ class PrivacyData:
             # print(query)
             accMasterid=AccMasterDb.findall(query)
             if(len(accMasterid)==0):
-                obj=AccPrivacyResponse
+                obj=new_response(AccPrivacyResponse)
                 obj.datalist=([],[],[],[],[],[])
                 return obj
             # print(accMasterid.accMasterId)
@@ -689,7 +690,7 @@ class PrivacyData:
         # print(preEntity)         
         # print(datalsit)
         # print(recogList)
-        obj=AccPrivacyResponse
+        obj=new_response(AccPrivacyResponse)
         obj.datalist=(newEntityType,datalsit,preEntity,recogList,encrList,[thresholdScore])
         return obj
     
@@ -734,7 +735,7 @@ class SafetyData:
             acc=accMasterid[0].accMasterId
             print(acc)
             dataList=AccSafetyDb.findall({"accMasterId":acc})
-            obj=AccSafetyParameterResponse
+            obj=new_response(AccSafetyParameterResponse)
             print(dataList)
             if(len(dataList)==0):
                 obj.safetyParameter=[]
@@ -783,7 +784,7 @@ class OpenAI:
             status="Success"
             temp=OpenAIDb.findall(query)
 
-            obj=OpenAIResponse
+            obj=new_response(OpenAIResponse)
             # obj.status=status
             obj.isOpenAI = str(temp[0].isOpenAI)
             obj.selfReminder = str(temp[0].selfReminder)
@@ -792,7 +793,7 @@ class OpenAI:
             return obj
          except Exception as e:
             log.info(str(e))
-            obj=OpenAIResponse
+            obj=new_response(OpenAIResponse)
             obj.isOpenAI = "Fail"
             obj.selfReminder = "Fail"
             obj.goalPriority = "Fail"
@@ -824,7 +825,7 @@ class OpenAI:
             status="Success"
             temp=OpenAIDb.findall(query)
 
-            obj=OpenAIResponse
+            obj=new_response(OpenAIResponse)
             # obj.status=status
             obj.isOpenAI = str(temp[0].isOpenAI)
             obj.selfReminder = str(temp[0].selfReminder)
@@ -834,7 +835,7 @@ class OpenAI:
             return obj
          except Exception as e:
             log.info(str(e))
-            obj=OpenAIResponse
+            obj=new_response(OpenAIResponse)
             obj.isOpenAI = "Fail"
             obj.selfReminder = "Fail"
             obj.goalPriority = "Fail"
@@ -867,7 +868,7 @@ class OpenAI:
             status="Success"
             temp=OpenAIDb.findall(query)
 
-            obj=OpenAIResponse
+            obj=new_response(OpenAIResponse)
             # obj.status=status
             obj.isOpenAI = str(temp[0].isOpenAI)
             obj.selfReminder = str(temp[0].selfReminder)
@@ -877,7 +878,7 @@ class OpenAI:
             return obj
          except Exception as e:
             log.info(str(e))
-            obj=OpenAIResponse
+            obj=new_response(OpenAIResponse)
             obj.isOpenAI = "Fail"
             obj.selfReminder = "Fail"
             obj.goalPriority = "Fail"
@@ -926,7 +927,7 @@ class OpenAI:
             d = {"isOpenAI":i.isOpenAI,"selfReminder":reminder,"goalPriority":goal,"role":i.role}
             res.append(d)
      
-        obj=OpenAIStatus
+        obj=new_response(OpenAIStatus)
         obj.result=res
     
         return obj
@@ -935,7 +936,7 @@ class OpenAI:
     def CheckRole(payload)->OpenAIRoleResponse:
 
         try:
-            obj=OpenAIRoleResponse
+            obj=new_response(OpenAIRoleResponse)
             query={"role":payload.role}
             # temp_role=OpenAIDb.findall(query)
             temp=OpenAIDb.findall(query)
@@ -955,7 +956,7 @@ class OpenAI:
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=OpenAIRoleResponse
+            obj=new_response(OpenAIRoleResponse)
             obj.isOpenAI = "Fail"
             
                 # obj.status="Fail"
@@ -983,7 +984,7 @@ class Role:
         # print("res=====",res)
 
         
-        obj=AuthorityResponse
+        obj=new_response(AuthorityResponse)
         obj.result=response
     
         return obj
@@ -1000,7 +1001,7 @@ class FMConfig:
             # print("Account Details====",fmAccountDtl)
             # fm = FmConfigDb.findall({"AccountName":payload.AccountName,"PortfolioName":payload.PortfolioName}) 
             if(len(fm)==0 ):
-                obj=FMConfigEntry
+                obj=new_response(FMConfigEntry)
                 obj.status="False"
                 return obj
             # value={"PName": payload.PortfolioName,"AName": payload.AccountName}
@@ -1008,7 +1009,7 @@ class FMConfig:
             status = "False"
             FmConfig = FmConfigGrpDb.findall({"accMasterId":accId})
             if(len(FmConfig)>0):
-                 obj=FMConfigEntry
+                 obj=new_response(FMConfigEntry)
                  obj.status="False"
                  return obj
             else:
@@ -1018,12 +1019,12 @@ class FMConfig:
                 status= FmConfigGrpDb.create(grpValue)
                 log.info(str(status))
 
-            obj=FMConfigEntry
+            obj=new_response(FMConfigEntry)
             obj.status=str(status)
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=FMConfigEntry
+            obj=new_response(FMConfigEntry)
             obj.status="False"
             return obj
         
@@ -1034,7 +1035,7 @@ class FMConfig:
         
         response = AccMasterDb.findall({})
         print("Response====",response)
-        obj=FmConfigResponse
+        obj=new_response(FmConfigResponse)
         obj.fmList=response
         return obj
     def getFmGrpData(payload)->FmAccDataResponse:
@@ -1045,7 +1046,7 @@ class FMConfig:
         else:
             dataList=dataList[0]
 
-        obj = FmAccDataResponse
+        obj=new_response(FmAccDataResponse)
         obj_ModerationChecks = FMGrpData(accMasterId=dataList.accMasterId,
                                       ModerationChecks=dataList.ModerationChecks,
                                       OutputModerationChecks=dataList.OutputModerationChecks,
@@ -1060,19 +1061,19 @@ class FMConfig:
             print("moderationCgeckvalues==",payload.ModerationChecks)
             value={"ModerationChecks":payload.ModerationChecks,"OutputModerationChecks":payload.OutputModerationChecks,"ModerationCheckThresholds":payload.ModerationCheckThresholds.dict(),"LastUpdatedDateTime": datetime.now()}
             status= FmConfigGrpDb.update({"accMasterId":payload.accMasterId},value)
-            obj=FmConfigUpdateStatus
+            obj=new_response(FmConfigUpdateStatus)
             obj.status=str(status)
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=FmConfigUpdateStatus
+            obj=new_response(FmConfigUpdateStatus)
             obj.status="False"
             return obj
     def FmConfigDelete(payload)->FmConfigUpdateStatus:
         log.info(str(payload))
         FmConfigDb.delete(payload.accMasterId)
         status=FmConfigGrpDb.deleteMany({"accMasterId":payload.accMasterId})
-        obj=FmConfigUpdateStatus
+        obj=new_response(FmConfigUpdateStatus)
         obj.status=str(status)
         return obj 
             
@@ -1093,7 +1094,7 @@ class FMConfig:
         "BanCode"
        ]
         auth = list(ModerationChecksDb.findall({}))
-        obj=FmConfigUpdateStatus
+        obj=new_response(FmConfigUpdateStatus)
         if len(auth)==0:           
             obj.result= "true"
             for val in value:
@@ -1123,7 +1124,7 @@ class FMConfig:
         "Misinformation"
     ]
         auth = list(RestrictedTopic.findall({}))
-        obj=FmConfigUpdateStatus
+        obj=new_response(FmConfigUpdateStatus)
         if len(auth)==0:           
             obj.result= "true"
             for val in value:
@@ -1146,7 +1147,7 @@ class FMConfig:
         "BanCode"
        ]
         auth = list(OutputModerationChecksDb.findall({}))
-        obj=FmConfigUpdateStatus
+        obj=new_response(FmConfigUpdateStatus)
         if len(auth)==0:           
             obj.result= "true"
             for val in value:
@@ -1199,7 +1200,7 @@ class FMConfig:
             id = fm[0]["accMasterId"]
             dataList= FmConfigGrpDb.findall({"accMasterId":id})[0]
             print("dataList====",dataList)
-            obj = FmAccDataResponse
+            obj=new_response(FmAccDataResponse)
             obj_ModerationChecks = FMGrpData(accMasterId=dataList.accMasterId,
                                         ModerationChecks=dataList.ModerationChecks,
                                         OutputModerationChecks=dataList.OutputModerationChecks,
@@ -1209,7 +1210,7 @@ class FMConfig:
             obj.dataList=[obj_ModerationChecks]
             return  obj
         else:
-            obj = FmAccDataResponse
+            obj=new_response(FmAccDataResponse)
             obj.dataList=[]
             return obj
         
@@ -1225,14 +1226,14 @@ class SafetyParameter:
             accId = acc[0]['accMasterId']
             status=False
             if(len(acc)==0):
-                obj=AccountSafetyResponse
+                obj=new_response(AccountSafetyResponse)
                 obj.status="False"
                 return obj
 
             
             safetyConfig = AccSafetyDb.findall({"accMasterId":accId})
             if(len(safetyConfig)>0):
-                 obj=AccountSafetyResponse
+                 obj=new_response(AccountSafetyResponse)
                  obj.status="False"
                  return obj
             else:
@@ -1244,12 +1245,12 @@ class SafetyParameter:
             
             
 
-            obj=AccountSafetyResponse
+            obj=new_response(AccountSafetyResponse)
             obj.status=status
             return obj
         except Exception as e:
             log.info(str(e))
-            obj=AccountSafetyResponse
+            obj=new_response(AccountSafetyResponse)
             obj.status="False"
             return obj
 
@@ -1267,6 +1268,7 @@ from rai_admin.dao.FileStoreDb import fileStoreDb
 from rai_admin.dao.CacheDetailDb import cacheDetailDb
 import requests
 from zipfile import ZipFile,is_zipfile
+
 class RAG:
     def storeFile(payload):
         try:

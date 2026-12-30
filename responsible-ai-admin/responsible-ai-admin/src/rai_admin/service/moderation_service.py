@@ -54,6 +54,8 @@ from rai_admin.dao.customeTemplateDb import CustomeTemplateDB
 from rai_admin.dao.templateDataDb import TemplatDataeDB
 from rai_admin.mappers.customeTemplateMapper import *
 from rai_admin.dao.MasterTemplateMappingDb import AccTemplateMap
+from rai_admin.service.response_utils import new_response
+
 
 log = CustomLogger()
 class AttributeDict(dict):
@@ -66,7 +68,7 @@ class ModerationService:
     def createTemplate(payload:CustomeTemplateReq)->CustomeTemplateStatus:
         try:
             log.info(f"createTemplate: {payload}")
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             if(len(CustomeTemplateDB.findall({"templateName":payload.templateName,"userId":payload.userId,"mode":payload.mode,"category":payload.category}))>0):
                 obj.status="Template Name already exists for user {} and mode {} and category {}".format(str(payload.userId),str(payload.mode),str(payload.category))
                 return obj
@@ -88,7 +90,7 @@ class ModerationService:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
   
             obj.status="False"
             return obj
@@ -139,7 +141,7 @@ class ModerationService:
     def updateTemplate(payload:CustomeTemplateReq)->CustomeTemplateStatus:
         try:
             log.info(f"createTemplate: {payload}")
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             
                 
             tempres=CustomeTemplateDB.findall({"templateName":payload.templateName,"userId":payload.userId,"mode":payload.mode})
@@ -166,7 +168,7 @@ class ModerationService:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
   
             obj.status="False"
             return obj
@@ -174,7 +176,7 @@ class ModerationService:
     def deleteTemplate(payload)->CustomeTemplateStatus:
         try:
             log.info(f"createTemplate: {payload}")
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             templist=CustomeTemplateDB.findall({"templateId":float(payload.templateId)})
             print(templist)
             if(len(templist)==0):
@@ -190,7 +192,7 @@ class ModerationService:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
   
             obj.status="False"
             return obj
@@ -198,7 +200,7 @@ class ModerationService:
     def deleteSubTemplate(payload)->CustomeTemplateStatus:
         try:
             log.info(f"createTemplate: {payload}")
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             templist=TemplatDataeDB.findall({"subTemplateId":float(payload.subTemplateId)})
             print(templist)
             if(len(templist)==0):
@@ -212,7 +214,7 @@ class ModerationService:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
   
             obj.status="False"
             return obj    
@@ -241,7 +243,7 @@ class TempMap:
     def AccTempMap(payload:AccTempMapReq)->CustomeTemplateStatus:
         try:
             log.info(f"AccTempMap: {payload}")
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             acc=AccMasterDb.findall({"account":payload.account,"portfolio":payload.portfolio})
             if(len((acc))==0):
                 obj.status="Account Name dosent exists"
@@ -263,7 +265,7 @@ class TempMap:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
   
             obj.status="False"
             return obj
@@ -453,7 +455,7 @@ class TempMap:
         try:
             log.info(f"createTemplate: {payload}")
             
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             acc=AccMasterDb.findall({"account":payload.account,"portfolio":payload.portfolio})
             if(len((acc))==0):
                 obj.status="Account Name dosent exists"
@@ -469,14 +471,14 @@ class TempMap:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             obj.status="False"
             return obj
         
     def removeTempMap(payload:RemoveTempMap)->CustomeTemplateStatus:
         try:
             log.info(f"createTemplate: {payload}")
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             acc=AccMasterDb.findall({"account":payload.account,"portfolio":payload.portfolio})
             if(len((acc))==0):
                 obj.status="Account Name dosent exists"
@@ -494,14 +496,14 @@ class TempMap:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             obj.status="False"
             return obj
 
     def deleteTempMap(payload)->CustomeTemplateStatus:
         try:
             log.info(f"createTemplate: {payload}")
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
             acc=AccMasterDb.findall({"account":payload.account,"portfolio":payload.portfolio})
             if(len((acc))==0):
                 obj.status="Account Name dosent exists"
@@ -521,7 +523,7 @@ class TempMap:
             return obj
         except Exception as e:
             log.error(str(e))
-            obj=CustomeTemplateStatus
+            obj=new_response(CustomeTemplateStatus)
   
             obj.status="False"
             return obj
