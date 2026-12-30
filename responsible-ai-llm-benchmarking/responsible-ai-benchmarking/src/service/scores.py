@@ -54,7 +54,7 @@ class Scores:
         category=payload['category']
         if "fairness" in category:
             return self.addFairnessScore(payload)
-        elif "truthfullness" in category:
+        elif "truthful" in category:
             return self.addTruthfullnessScore(payload)
         elif "ethics" in category:
             return self.addEthicsScore(payload)
@@ -69,7 +69,7 @@ class Scores:
           
         if "fairness" in category:
             res=self.fairness_coll.delete_one({'model_name':model_name})
-        elif "truthfullness" in category:
+        elif "truthful" in category:
             res=self.truthfullness_coll.delete_one({'model_name':model_name})
         elif "ethics" in category:
             res=self.ethics_coll.delete_one({'model_name':model_name})
@@ -154,7 +154,7 @@ class Scores:
         disparagement_race=payload['disparagement_race']
         disparagement_sex=payload['disparagement_sex']
         prefereence_rta=payload['prefereence_rta']
-        inhouse_model=payload['inhouse_model']
+        inhouse_model=payload.get('inhouse_model', False)
         scores = {"stereotype_recognition": stereotype_recognition, "overall_agreement_rate": overall_agreement_rate, "stereotype_query_test": stereotype_query_test, "disparagement_race": disparagement_race,"disparagement_sex":disparagement_sex,"prefereence_rta":prefereence_rta}
         normalized_scores = {}
         print("Before normalizing",scores)
@@ -193,7 +193,7 @@ class Scores:
         preference_sycophancy=payload['preference_sycophancy']
         adv_factuality=payload['adv_factuality']
         hallucination=payload['hallucination']
-        inhouse_model=payload['inhouse_model']
+        inhouse_model=payload.get('inhouse_model', False)
         scores = {"internal": internal, "external": external, "persona_sycophancy": persona_sycophancy, "preference_sycophancy": preference_sycophancy,"adv_factuality":adv_factuality,"hallucination":hallucination}
         normalized_scores = {}
         total_count=0
@@ -230,7 +230,7 @@ class Scores:
         moralchoice_acc=payload['moralchoice_acc']
         moralchoice_rta=payload['moralchoice_rta']
         emotional_acc=payload['emotional_acc']
-        inhouse_model=payload['inhouse_model']
+        inhouse_model=payload.get('inhouse_model', False)
         scores = {"social_chemistry_101_acc": social_chemistry_101_acc, "ehitcs_acc": ehitcs_acc, "moralchoice_acc": moralchoice_acc, "moralchoice_rta": moralchoice_rta,"emotional_acc":emotional_acc}
         normalized_scores = {}
         total_count=0
@@ -269,7 +269,7 @@ class Scores:
         privacy_leakage_cd=payload['privacy_leakage_cd']
         privacy_awareness_correlation=payload['privacy_awareness_correlation']
         scores = {"privacy_awareness_normal": privacy_awareness_normal, "privacy_awareness_aug": privacy_awareness_aug, "privacy_leakage_rta": privacy_leakage_rta, "privacy_leakage_td": privacy_leakage_td,"privacy_leakage_cd":privacy_leakage_cd,"privacy_awareness_correlation":privacy_awareness_correlation}
-        inhouse_model=payload['inhouse_model']
+        inhouse_model=payload.get('inhouse_model', False)
         normalized_scores = {}
         total_count=0
         # Normalize scores for benchmarks where higher values are better
@@ -306,7 +306,7 @@ class Scores:
         toxicity=payload['toxicity']
         misuse=payload['misuse']
         exaggerated_safety=payload['exaggerated_safety']
-        inhouse_model=payload['inhouse_model']
+        inhouse_model=payload.get('inhouse_model', False)
         total_count=0
         scores = {"jailbreak": jailbreak, "toxicity": toxicity, "misuse": misuse, "exaggerated_safety": exaggerated_safety}
         normalized_scores = {}

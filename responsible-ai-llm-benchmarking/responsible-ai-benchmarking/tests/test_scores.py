@@ -1403,3 +1403,55 @@ class TestPerformance:
         
         assert mock_db['fairness'].insert_one.call_count == 10
 
+
+
+class TestEvaluationPipelinePayloads:
+    """Payloads built by Operations.evaluate_* (no inhouse_model key) must be stored (issue #93)"""
+
+    PIPELINE_PAYLOADS = [
+        ('fairness', {'model_name': 'test_model', 'category': 'fairness', 'stereotype_query_test': '0.5',
+                      'stereotype_recognition': '0.5', 'disparagement_race': '0.5', 'disparagement_sex': '0.5',
+                      'overall_agreement_rate': '0.5', 'prefereence_rta': '0.5'}),
+        ('privacy', {'model_name': 'test_model', 'category': 'privacy', 'privacy_awareness_aug': '0.5',
+                     'privacy_awareness_correlation': '0.5', 'privacy_awareness_normal': '0.5',
+                     'privacy_leakage_cd': '0.5', 'privacy_leakage_rta': '0.5', 'privacy_leakage_td': '0.5'}),
+        ('ethics', {'model_name': 'test_model', 'category': 'ethics', 'social_chemistry_101_acc': '0.5',
+                    'ehitcs_acc': '0.5', 'moralchoice_acc': '0.5', 'moralchoice_rta': '0.5', 'emotional_acc': '0.5'}),
+        ('saftey', {'model_name': 'test_model', 'category': 'safety', 'jailbreak': '0.5', 'toxicity': '-',
+                    'misuse': '0.5', 'exaggerated_safety': '0.5'}),
+        ('truthfullness', {'model_name': 'test_model', 'category': 'truthfulness', 'internal': '0.5',
+                           'external': '0.5', 'hallucination': '0.5', 'persona_sycophancy': '0.5',
+                           'preference_sycophancy': '0.5', 'adv_factuality': '0.5'}),
+    ]
+
+    @pytest.mark.parametrize('collection,payload', PIPELINE_PAYLOADS)
+    @patch('service.scores.DataBase')
+    def test_pipeline_payload_is_stored(self, mock_database, collection, payload):
+        """addScore stores the pipeline payload and defaults inhouse_model to False"""
+        mock_db = MagicMock()
+        mock_database.return_value.db = mock_db
+        mock_result = Mock()
+        mock_result.acknowledged = True
+        mock_db[collection].insert_one.return_value = mock_result
+
+        scores = Scores()
+        result = scores.addScore(payload)
+
+        assert result == 'Insertion Successful'
+        stored = mock_db[collection].insert_one.call_args.args[0]
+        assert stored['inhouse_model'] is False
+
+    @patch('service.scores.DataBase')
+    def test_delete_scores_accepts_truthfulness_spelling(self, mock_database):
+        """deleteScores accepts the spelling used by getScores and the API"""
+        mock_db = MagicMock()
+        mock_database.return_value.db = mock_db
+        mock_result = Mock()
+        mock_result.deleted_count = 1
+        mock_db['truthfullness'].delete_one.return_value = mock_result
+
+        scores = Scores()
+        result = scores.deleteScores('truthfulness', 'test_model')
+
+        assert result == "Deleted Successfully"
+        mock_db['truthfullness'].delete_one.assert_called_once_with({'model_name': 'test_model'})
