@@ -2921,7 +2921,9 @@ def show_score(prompt, response, sourcearr,headers):
         
 
         response = response.strip('.')  
-        response=",".join(response.split(",")[:-1])
+        # Drop a trailing ",<score>" only, so the response text itself is never cut
+        if re.search(r',\s*\d+(\.\d+)?\s*$', response):
+            response=",".join(response.split(",")[:-1])
         responseArr = re.split(r'(?<=[.!?])\s+(?=\D|$)', response)
 
         inpoutsim = promptResponseSimilarity(prompt, response, headers)
