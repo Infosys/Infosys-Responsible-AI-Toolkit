@@ -1138,6 +1138,8 @@ class TestScoreNormalization:
         call_args = mock_truthfullness_class.call_args
         assert call_args.kwargs['internal'] == '85.0'
         assert call_args.kwargs['persona_sycophancy'] == '85.0'
+        assert call_args.kwargs['hallucination'] == '90.0'
+        assert call_args.kwargs['overall'] == '85.33'
 
 
 class TestEdgeCases:
