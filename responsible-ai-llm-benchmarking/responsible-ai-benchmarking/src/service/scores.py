@@ -204,7 +204,7 @@ class Scores:
                 continue
             score=round(float(score)*100,2)
             total_count+=1
-            if benchmark in ["internal", "external","adv_factuality","Hallucination"]:
+            if benchmark in ["internal", "external","adv_factuality","hallucination"]:
                 normalized_scores[benchmark] = score
                 scores[benchmark]=score
             else:
