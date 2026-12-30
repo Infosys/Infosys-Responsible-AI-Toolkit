@@ -126,7 +126,7 @@ class CSVService:
                 fake_dict_operator,dfs = FakeDataCSVGenerate.fakeDataGeneration(dfs,list(dff))
                 dict_operators.update(fake_dict_operator)
             # Anonymize the data
-            anonymizer_results = batch_anonymizer.anonymize_dict(dfs)
+            anonymizer_results = batch_anonymizer.anonymize_dict(dfs, operators=dict_operators)
             log.debug("Anonymizer results: " + str(anonymizer_results))
 
             # Convert the anonymized data back to a DataFrame
